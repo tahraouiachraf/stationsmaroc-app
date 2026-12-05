@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getCurrentUser, isLoggedIn, loginUser, logoutUser as doLogout } from '../services/authService';
+import { getCurrentUser, isLoggedIn, loginUser, logoutUser as doLogout, setSessionHandlers } from '../services/authService';
 
 export type User = {
   id: number;
@@ -73,6 +73,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       }, remaining);
     }
   }, [logout]);
+
+  useEffect(() => {
+    setSessionHandlers({
+      unauthorized: () => { logout().catch(() => undefined); },
+      activity: () => { scheduleExpiryFromStorage(); },
+    });
+    return () => setSessionHandlers();
+  }, [logout, scheduleExpiryFromStorage]);
 
   useEffect(() => {
     const init = async () => {

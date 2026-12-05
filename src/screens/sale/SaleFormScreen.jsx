@@ -3,7 +3,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, TextInput, Platform, Image, KeyboardAvoidingView, Linking, Modal } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import * as ImagePicker from 'expo-image-picker';
+import { launchImagePicker } from '../../services/imagePicker';
 import { createSale, updateSale, getSaleById } from '../../services/saleService';
 import { getUsers } from '../../services/userService';
 import { getProducts } from '../../services/productService';
@@ -194,14 +194,8 @@ const SaleFormScreen = () => {
         setImageModal(null);
 
         try {
-            let result;
-            if (source === 'camera') {
-                await ImagePicker.requestCameraPermissionsAsync();
-                result = await ImagePicker.launchCameraAsync({ allowsEditing: true, aspect: [4, 3], quality: 0.7 });
-            } else {
-                await ImagePicker.requestMediaLibraryPermissionsAsync();
-                result = await ImagePicker.launchImageLibraryAsync({ allowsEditing: true, aspect: [4, 3], quality: 0.7 });
-            }
+            const result = await launchImagePicker(source, { allowsEditing: true, aspect: [4, 3], quality: 0.7 });
+            if (!result) return;
             if (result?.canceled || !result?.assets?.[0]) return;
             const asset = result.assets[0];
             const file = { uri: asset.uri, name: asset.fileName || `file_${Date.now()}.jpg`, type: asset.mimeType || 'image/jpeg' };
@@ -262,7 +256,7 @@ const SaleFormScreen = () => {
     const getAttachmentName = (file) => {
         const raw = typeof file === 'string' ? file : (file?.name || file?.fileName || file?.url || file?.path || file?.existingImage || file?.image || file?.uri || '');
         const cleaned = String(raw).split('?')[0].split('#')[0];
-        return cleaned.split('/').filter(Boolean).pop() || 'Piece jointe';
+        return cleaned.split('/').filter(Boolean).pop() || 'Pièce jointe';
     };
 
     const isPdfAttachment = (file, url) => {
@@ -273,7 +267,7 @@ const SaleFormScreen = () => {
     const openAttachment = (file) => {
         const url = getAttachmentUrl(file);
         if (!url) {
-            showMessage('Piece jointe', 'Aucun fichier a visualiser', 'info');
+            showMessage('Pièce jointe', 'Aucun fichier à visualiser', 'info');
             return;
         }
         setAttachmentPreview({
@@ -1202,7 +1196,7 @@ const SaleFormScreen = () => {
                     <View style={s.previewCard}>
                         <View style={s.previewHeader}>
                             <View style={s.previewTitleWrap}>
-                                <Text style={s.previewTitle}>Piece jointe</Text>
+                                <Text style={s.previewTitle}>Pièce jointe</Text>
                                 <Text style={s.previewName} numberOfLines={1}>{attachmentPreview.name}</Text>
                             </View>
                             <TouchableOpacity style={s.previewCloseBtn} onPress={() => setAttachmentPreview(null)} activeOpacity={0.75}>

@@ -12,13 +12,13 @@ export const isOwnMediaUrl = uri => {
 };
 
 export const openProtectedAttachment = async uri => {
-    if (!isOwnMediaUrl(uri)) throw new Error('Adresse de piece jointe non autorisee.');
+    if (!isOwnMediaUrl(uri)) throw new Error('Adresse de pièce jointe non autorisée.');
     const token = await getAuthToken();
     if (!token) throw new Error('Veuillez vous reconnecter.');
     const headers = { Authorization: `Bearer ${token}` };
     if (Platform.OS === 'web') {
         const response = await fetch(uri, { headers, cache: 'no-store' });
-        if (!response.ok) throw new Error('Piece jointe indisponible ou acces refuse.');
+        if (!response.ok) throw new Error('Pièce jointe indisponible ou accès refusé.');
         const url = URL.createObjectURL(await response.blob());
         const anchor = document.createElement('a');
         anchor.href = url;
@@ -32,7 +32,7 @@ export const openProtectedAttachment = async uri => {
     const local = `${FileSystem.cacheDirectory}attachment-${Date.now()}-${Math.random().toString(36).slice(2)}.${extension}`;
     try {
         const result = await FileSystem.downloadAsync(uri, local, { headers });
-        if (result.status !== 200) throw new Error('Piece jointe indisponible ou acces refuse.');
+        if (result.status !== 200) throw new Error('Pièce jointe indisponible ou accès refusé.');
         if (!await Sharing.isAvailableAsync()) throw new Error('Ouverture des fichiers indisponible.');
         await Sharing.shareAsync(local);
     } finally {

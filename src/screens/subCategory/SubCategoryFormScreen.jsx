@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, TextInput, KeyboardAvoidingView, Platform, Alert, Switch, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import * as ImagePicker from 'expo-image-picker';
+import { launchImagePicker } from '../../services/imagePicker';
 import { getSubCategoryById, createSubCategory, updateSubCategory } from '../../services/subCategoryService';
 import { getCategories } from '../../services/categorieService';
 import { getPartners } from '../../services/partnerService';
@@ -120,14 +120,8 @@ const SubCategoryFormScreen = () => {
     const pickImage = async (source) => {
         setModalVisible(false);
         try {
-            let result;
-            if (source === 'camera') {
-                await ImagePicker.requestCameraPermissionsAsync();
-                result = await ImagePicker.launchCameraAsync({ allowsEditing: true, aspect: [4, 3], quality: 0.8 });
-            } else {
-                await ImagePicker.requestMediaLibraryPermissionsAsync();
-                result = await ImagePicker.launchImageLibraryAsync({ allowsEditing: true, aspect: [4, 3], quality: 0.8 });
-            }
+            const result = await launchImagePicker(source, { allowsEditing: true, aspect: [4, 3], quality: 0.8 });
+            if (!result) return;
             if (!result.canceled && result.assets?.[0]) {
                 const asset = result.assets[0];
                 setImage({

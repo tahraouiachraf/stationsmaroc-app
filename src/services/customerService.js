@@ -74,25 +74,18 @@ const extractInvoiceError = async (response) => {
     if (contentType.includes('application/json')) {
         const errorData = await response.json();
         if (errorData.message && errorData.message.includes('Aucune transaction')) {
-            return 'Aucune transaction trouvée pour la période sélectionnée. Veuillez choisir une autre période.';
+            return 'Aucune transaction trouvÃ©e pour la pÃ©riode sÃ©lectionnÃ©e. Veuillez choisir une autre pÃ©riode.';
         }
-        return errorData.message || errorData.error || 'Erreur lors de la génération de la facture';
+        return errorData.message || errorData.error || 'Erreur lors de la gÃ©nÃ©ration de la facture';
     }
 
-    const text = await response.text();
-    const cleanedText = text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-
-    if (cleanedText) {
-        return cleanedText.slice(0, 220);
-    }
-
-    return `Erreur lors de la génération de la facture (HTTP ${response.status})`;
+    return `Erreur lors de la gÃ©nÃ©ration de la facture (HTTP ${response.status})`;
 };
 
 export const generateInvoice = async (customerId, month, year) => {
     try {
         const token = await getAuthToken();
-        if (!token) throw new Error("Session expirée. Veuillez vous reconnecter.");
+        if (!token) throw new Error("Session expirÃ©e. Veuillez vous reconnecter.");
         const url = `${API_ENDPOINT}/customers/${customerId}/invoice?month=${month}&year=${year}`;
 
         const response = await fetch(url, {
@@ -116,12 +109,12 @@ export const generateInvoice = async (customerId, month, year) => {
         const blob = await response.blob();
 
         if (!blob || blob.size === 0) {
-            throw new Error('Le PDF généré est vide');
+            throw new Error('Le PDF gÃ©nÃ©rÃ© est vide');
         }
 
         return blob;
     } catch (error) {
-        console.error('Erreur génération facture:', error);
+        console.error('Erreur gÃ©nÃ©ration facture:', error?.message);
         throw error;
     }
 };

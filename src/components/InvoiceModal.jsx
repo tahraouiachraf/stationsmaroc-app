@@ -60,7 +60,7 @@ const InvoiceModal = ({ visible, onClose, customerId, customerName }) => {
 
             // Créer un nom de fichier
             const fileName = `facture_${customerId}_${selectedYear}-${selectedMonth.toString().padStart(2, '0')}.pdf`;
-            const fileUri = FileSystem.documentDirectory + fileName;
+            const fileUri = FileSystem.cacheDirectory + fileName;
 
             // Lire le blob comme base64
             const base64Data = await readBlobAsBase64(pdfBlob);
@@ -88,6 +88,8 @@ const InvoiceModal = ({ visible, onClose, customerId, customerName }) => {
                 dialogTitle: 'Télécharger la facture',
                 UTI: 'com.adobe.pdf',
             });
+            // Ne pas conserver les factures (données clients) sur l'appareil.
+            FileSystem.deleteAsync(fileUri, { idempotent: true }).catch(() => undefined);
             
         } catch (error) {
             console.error('Erreur génération facture:', error);

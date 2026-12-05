@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, TextInput, Alert } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import * as ImagePicker from 'expo-image-picker';
+import { launchImagePicker } from '../../services/imagePicker';
 import { getTransferById, createTransfer, updateTransfer } from '../../services/transferService';
 import { useAppTheme, scaleSize, scaleFont } from '../../theme/theme';
 import FormScreenLayout from '../../components/layout/FormScreenLayout';
@@ -77,22 +77,8 @@ const TransferFormScreen = () => {
     const handleImageSelect = async (source) => {
         setShowPicker(false);
         try {
-            let result;
-            if (source === 'camera') {
-                const { status } = await ImagePicker.requestCameraPermissionsAsync();
-                if (status !== 'granted') {
-                    Alert.alert('Permission', 'Autorisation d\'accès à la caméra requise');
-                    return;
-                }
-                result = await ImagePicker.launchCameraAsync({ quality: 0.8 });
-            } else {
-                const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-                if (status !== 'granted') {
-                    Alert.alert('Permission', 'Autorisation d\'accès à la galerie requise');
-                    return;
-                }
-                result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ImagePicker.MediaTypeOptions.Images, quality: 0.8 });
-            }
+            const result = await launchImagePicker(source, { quality: 0.8 });
+            if (!result) return;
             if (!result.canceled && result.assets?.[0]) {
                 setAttachment(result.assets[0]);
                 setExistingAttachment(null);

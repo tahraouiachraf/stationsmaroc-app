@@ -8,9 +8,6 @@ const handleApiError = (error, defaultMessage, navigation) => {
     console.error('API Error:', error);
     const errorMessage = error.response?.data?.message || error.message || defaultMessage;
 
-    if (error.response?.status === 401) {
-        navigation?.navigate('Login');
-    }
 
     throw new Error(errorMessage);
 };

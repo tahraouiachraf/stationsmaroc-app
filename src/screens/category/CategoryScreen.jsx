@@ -63,7 +63,7 @@ const CategoryScreen = () => {
 
     const navigateToSubCategories = (category) => {
         setOptionsVisible(false);
-        navigation.navigate('SubCategoryScreen', {
+        navigation.navigate('SubCategory', {
             categoryId: category.id, categoryName: category.name,
         });
     };

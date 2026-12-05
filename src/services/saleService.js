@@ -74,9 +74,6 @@ const handleApiError = (error, defaultMessage, navigation) => {
     const validationMessage = formatValidationErrors(responseData?.errors);
     const errorMessage = validationMessage || responseData?.message || error.message || defaultMessage;
 
-    if (error.response?.status === 401 && navigation) {
-        navigation.navigate('Login');
-    }
 
     const formattedError = new Error(errorMessage);
     formattedError.validationErrors = responseData?.errors || null;

@@ -29,18 +29,42 @@ apiClient.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-export const setupResponseInterceptors = (navigation) => {
-  apiClient.interceptors.response.use(
-    (response) => response,
-    async (error) => {
-      if (error.response?.status === 401) {
-        await logoutUser();
-        navigation.navigate('Login');
-      }
-      return Promise.reject(error);
-    }
-  );
+// --- Gestion globale de la session -------------------------------------------
+// AuthContext enregistre ces callbacks : un 401 déconnecte l'utilisateur partout,
+// et chaque réponse réussie prolonge la session (expiration après inactivité).
+let onUnauthorized = null;
+let onActivity = null;
+let lastActivityWrite = 0;
+const AUTH_ROUTES = ['/login', '/logout'];
+
+export const setSessionHandlers = ({ unauthorized, activity } = {}) => {
+  onUnauthorized = unauthorized || null;
+  onActivity = activity || null;
 };
+
+export const touchSession = async () => {
+  const now = Date.now();
+  if (now - lastActivityWrite < 60 * 1000) return;
+  lastActivityWrite = now;
+  await AsyncStorage.setItem(LOGIN_TIMESTAMP_KEY, now.toString()).catch(() => undefined);
+  onActivity?.();
+};
+
+apiClient.interceptors.response.use(
+  (response) => {
+    const url = response.config?.url || '';
+    const authenticated = !!response.config?.headers?.Authorization;
+    if (authenticated && !AUTH_ROUTES.some(r => url.endsWith(r))) touchSession();
+    return response;
+  },
+  async (error) => {
+    const url = error.config?.url || '';
+    if (error.response?.status === 401 && !AUTH_ROUTES.some(r => url.endsWith(r))) {
+      onUnauthorized?.();
+    }
+    return Promise.reject(error);
+  }
+);
 
 export const loginUser = async (email, password) => {
   const requestVersion = ++authRequestVersion;
@@ -68,7 +92,7 @@ export const loginUser = async (email, password) => {
     const now = Date.now().toString();
     await AsyncStorage.multiSet([
       ['userData', JSON.stringify(user)],
-      ['userId', user.id.toString()],
+      ['userId', String(user.id ?? '')],
       [LOGIN_TIMESTAMP_KEY, now]
     ]);
 
@@ -76,6 +100,7 @@ export const loginUser = async (email, password) => {
       throw new Error('Cette tentative de connexion a été annulée.');
     }
     await setAuthToken(token);
+    lastActivityWrite = Date.now();
     return { token, user };
 
   } catch (error) {
@@ -120,7 +145,7 @@ export const getCurrentUser = async () => {
     const userData = await AsyncStorage.getItem('userData');
     return userData ? JSON.parse(userData) : null;
   } catch (error) {
-    console.error('Error getting current user:', error);
+    console.error('Error getting current user:', error?.message);
     return null;
   }
 };
@@ -128,10 +153,15 @@ export const getCurrentUser = async () => {
 export const logoutUser = async () => {
   authRequestVersion += 1;
   try {
+    // Révoque le jeton côté serveur (au mieux) avant d'effacer les données locales.
+    const token = await getAuthToken();
+    if (token) {
+      await apiClient.post('/logout', null, { timeout: 5000 }).catch(() => undefined);
+    }
     await clearAuthToken();
     await AsyncStorage.multiRemove(['userData', 'userId', LOGIN_TIMESTAMP_KEY]);
   } catch (error) {
-    console.error('Logout error:', error);
+    console.error('Logout error:', error?.message);
     throw error;
   }
 };
