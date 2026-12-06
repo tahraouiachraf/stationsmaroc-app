@@ -9,7 +9,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/branding/adaptive-icon-foreground.png",
-        "backgroundColor": "#080F1E",
+        "backgroundColor": "#FFFFFF",
         "monochromeImage": "./assets/branding/adaptive-icon-monochrome.png"
       },
       "icon": "./assets/branding/app-icon.png",
