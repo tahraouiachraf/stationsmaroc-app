@@ -68,7 +68,7 @@ const PartnersScreen = () => {
     const goToForm = (mode, partner) => {
         setOptionsVisible(false);
         setSelectedItem(null);
-        navigation.navigate('PartnerForm', { mode, partnerId: partner ? partner.id : null });
+        navigation.navigate('PartnersForm', { mode, partnerId: partner ? partner.id : null });
     };
 
     const openOptions = (item) => {

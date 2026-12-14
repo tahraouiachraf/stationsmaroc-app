@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, Pressable, ScrollView, Switch, Modal } from 'react-native';
+import { View, Text, StyleSheet, Pressable, ScrollView, Switch, Modal, Alert, Linking } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
@@ -7,6 +7,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useAppTheme, scaleSize, scaleFont } from '../../theme/theme';
 import Header from '../../components/Header';
 import appConfig from '../../../app.json';
+import { PRIVACY_POLICY_URL } from '../../constants';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../../context/LanguageContext';
 
@@ -19,8 +20,9 @@ const SettingScreen = () => {
     const [languageSheetVisible, setLanguageSheetVisible] = React.useState(false);
 
     const handleLogout = async () => {
-        try { await logout(); navigation.replace('Login'); }
-        catch (e) { console.warn(e); }
+        // AppNavigator renvoie vers Login dès que isAuthenticated passe à false.
+        try { await logout(); }
+        catch (e) { Alert.alert('Déconnexion', 'La déconnexion a échoué. Veuillez réessayer.'); }
     };
 
     const s = makeStyles(colors, scaleSize, scaleFont, isTablet);
@@ -74,7 +76,9 @@ const SettingScreen = () => {
             item('Role', 'Rôles', 'shield-account', canViewRoles),
         ] },
         { title: 'STATISTIQUES', items: [item('Statistics', 'Statistiques', 'chart-bar', canViewStatistics)] },
-        { title: 'COMPTE', items: [item(null, 'Se déconnecter', 'logout', true, { onPress: handleLogout, danger: true })] },
+        { title: 'COMPTE', items: [
+            item(null, 'Politique de confidentialité', 'shield-lock-outline', true, { onPress: () => Linking.openURL(PRIVACY_POLICY_URL).catch(() => undefined) }),
+            item(null, 'Se déconnecter', 'logout', true, { onPress: handleLogout, danger: true })] },
     ].map(group => ({ ...group, items: group.items.filter(Boolean) })).filter(group => group.items.length > 0);
 
     const version = appConfig?.expo?.version || '—';

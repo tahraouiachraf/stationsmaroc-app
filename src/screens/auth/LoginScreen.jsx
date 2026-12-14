@@ -2,7 +2,7 @@ import React, { useState, useCallback, useRef, useEffect } from 'react';
 import {
     View, Text, TextInput, TouchableOpacity, ActivityIndicator,
     StatusBar, Keyboard, StyleSheet, Animated,
-    KeyboardAvoidingView, Platform, ScrollView, Image, useWindowDimensions,
+    KeyboardAvoidingView, Platform, ScrollView, Image, useWindowDimensions, Linking,
     AccessibilityInfo,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -10,7 +10,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppTheme } from '../../theme/theme';
 import { useAuth } from '../../context/AuthContext';
-import { img } from '../../constants';
+import { img, PRIVACY_POLICY_URL } from '../../constants';
 import { useTranslation } from 'react-i18next';
 
 const LoginScreen = () => {
@@ -202,6 +202,13 @@ const LoginScreen = () => {
                         </Animated.View>
 
                         <View style={s.footer}>
+                            <Text
+                                style={[s.copyright, { textDecorationLine: 'underline' }]}
+                                onPress={() => Linking.openURL(PRIVACY_POLICY_URL).catch(() => undefined)}
+                                accessibilityRole="link"
+                            >
+                                {t('Politique de confidentialité')}
+                            </Text>
                             <Text style={s.copyright}>© {new Date().getFullYear()} Stations Maroc</Text>
                         </View>
                     </View>
