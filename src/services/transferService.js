@@ -1,3 +1,4 @@
+import { logError } from './logger';
 import { apiClient } from './authService';
 
 export const getTransfers = async () => {
@@ -9,7 +10,7 @@ export const getTransfers = async () => {
             data: response.data.data || response.data
         };
     } catch (error) {
-        console.error('Error fetching transfers:', error);
+        logError('Application error', error);
         return {
             success: false,
             message: error.response?.data?.message || 'Failed to load transfers'
@@ -26,7 +27,7 @@ export const getTransferById = async (id) => {
             data: response.data.data || response.data
         };
     } catch (error) {
-        console.error('Error fetching transfer:', error);
+        logError('Application error', error);
         return {
             success: false,
             message: error.response?.data?.message || 'Transfer not found'
@@ -76,7 +77,7 @@ export const createTransfer = async (transferData) => {
             message: response.data.message
         };
     } catch (error) {
-        console.error('Error creating transfer:', error.response?.data || error.message);
+        logError('Application error', error);
         return {
             success: false,
             errors: error.response?.data?.errors || {},
@@ -129,7 +130,7 @@ export const updateTransfer = async (id, transferData) => {
             message: response.data.message
         };
     } catch (error) {
-        console.error('Error updating transfer:', error.response?.data || error.message);
+        logError('Application error', error);
         return {
             success: false,
             errors: error.response?.data?.errors || {},
@@ -148,7 +149,7 @@ export const deleteTransfer = async (id) => {
             data: response.data?.data || null
         };
     } catch (error) {
-        console.error('Error deleting transfer:', error);
+        logError('Application error', error);
         return {
             success: false,
             message: error.response?.data?.message || 'Failed to delete transfer'

@@ -1,3 +1,4 @@
+import { logError } from './logger';
 import { apiClient } from './authService';
 
 export const getStocks = async () => {
@@ -6,7 +7,7 @@ export const getStocks = async () => {
 
         return response.data;
     } catch (error) {
-        console.error('Erreur lors du chargement des catégories :', error);
+        logError('Application error', error);
         return [];
     }
 };

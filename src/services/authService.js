@@ -2,11 +2,14 @@ import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_ENDPOINT } from '../constants';
 import { clearAuthToken, getAuthToken, setAuthToken } from './tokenStorage';
+import { logError } from './logger';
 
 const AUTH_TIMEOUT = 15000;
-const SESSION_DURATION = 30 * 60 * 1000; // 30 min en ms
-const LOGIN_TIMESTAMP_KEY = 'loginTimestamp';
+export const SESSION_DURATION = 30 * 60 * 1000;
+export const LOGIN_TIMESTAMP_KEY = 'loginTimestamp';
 let authRequestVersion = 0;
+let sessionExpiredHandler = null;
+let sessionExpiryPromise = null;
 
 const apiClient = axios.create({
   baseURL: API_ENDPOINT,
@@ -29,18 +32,34 @@ apiClient.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-export const setupResponseInterceptors = (navigation) => {
-  apiClient.interceptors.response.use(
-    (response) => response,
-    async (error) => {
-      if (error.response?.status === 401) {
-        await logoutUser();
-        navigation.navigate('Login');
-      }
-      return Promise.reject(error);
-    }
-  );
+export const registerSessionExpiredHandler = handler => {
+  sessionExpiredHandler = handler;
+  return () => {
+    if (sessionExpiredHandler === handler) sessionExpiredHandler = null;
+  };
 };
+
+apiClient.interceptors.response.use(
+  response => response,
+  async error => {
+    const requestPath = String(error.config?.url || '').split('?')[0].replace(/\/+$/, '');
+    const isLoginRequest = requestPath.endsWith('/login');
+
+    if (error.response?.status === 401 && !isLoginRequest) {
+      if (!sessionExpiryPromise) {
+        sessionExpiryPromise = (async () => {
+          if (sessionExpiredHandler) await sessionExpiredHandler();
+          else await logoutUser();
+        })().finally(() => {
+          sessionExpiryPromise = null;
+        });
+      }
+      await sessionExpiryPromise;
+    }
+
+    return Promise.reject(error);
+  },
+);
 
 export const loginUser = async (email, password) => {
   const requestVersion = ++authRequestVersion;
@@ -65,17 +84,14 @@ export const loginUser = async (email, password) => {
       throw new Error('Cette tentative de connexion a été annulée.');
     }
 
-    const now = Date.now().toString();
-    await AsyncStorage.multiSet([
-      ['userData', JSON.stringify(user)],
-      ['userId', user.id.toString()],
-      [LOGIN_TIMESTAMP_KEY, now]
-    ]);
-
-    if (requestVersion !== authRequestVersion) {
-      throw new Error('Cette tentative de connexion a été annulée.');
+    try {
+      await setAuthToken(token);
+      await AsyncStorage.setItem(LOGIN_TIMESTAMP_KEY, Date.now().toString());
+      await clearLegacyUserCache();
+    } catch (storageError) {
+      await logoutUser();
+      throw storageError;
     }
-    await setAuthToken(token);
     return { token, user };
 
   } catch (error) {
@@ -101,12 +117,20 @@ export const loginUser = async (email, password) => {
 
 export const isLoggedIn = async () => {
   const token = await getAuthToken();
-  if (!token) return false;
+  if (!token) {
+    await clearLegacyUserCache();
+    await AsyncStorage.removeItem(LOGIN_TIMESTAMP_KEY);
+    return false;
+  }
 
   const loginTimestamp = await AsyncStorage.getItem(LOGIN_TIMESTAMP_KEY);
-  if (!loginTimestamp) return false;
+  const timestamp = Number(loginTimestamp);
+  if (!Number.isFinite(timestamp) || timestamp <= 0 || timestamp > Date.now() + 60_000) {
+    await logoutUser();
+    return false;
+  }
 
-  const elapsed = Date.now() - parseInt(loginTimestamp, 10);
+  const elapsed = Date.now() - timestamp;
   if (elapsed >= SESSION_DURATION) {
     await logoutUser();
     return false;
@@ -115,23 +139,17 @@ export const isLoggedIn = async () => {
   return true;
 };
 
-export const getCurrentUser = async () => {
-  try {
-    const userData = await AsyncStorage.getItem('userData');
-    return userData ? JSON.parse(userData) : null;
-  } catch (error) {
-    console.error('Error getting current user:', error);
-    return null;
-  }
+export const clearLegacyUserCache = async () => {
+  await AsyncStorage.multiRemove(['userData', 'userId']);
 };
 
 export const logoutUser = async () => {
   authRequestVersion += 1;
   try {
     await clearAuthToken();
-    await AsyncStorage.multiRemove(['userData', 'userId', LOGIN_TIMESTAMP_KEY]);
+    await AsyncStorage.multiRemove([LOGIN_TIMESTAMP_KEY, 'userData', 'userId']);
   } catch (error) {
-    console.error('Logout error:', error);
+    logError('Logout cleanup failed', error);
     throw error;
   }
 };

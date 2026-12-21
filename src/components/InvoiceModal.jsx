@@ -1,3 +1,4 @@
+import { logError } from '../services/logger';
 import React, { useState } from 'react';
 import { View, Text, Modal, TouchableOpacity, StyleSheet, ActivityIndicator, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -90,7 +91,7 @@ const InvoiceModal = ({ visible, onClose, customerId, customerName }) => {
             });
             
         } catch (error) {
-            console.error('Erreur génération facture:', error);
+            logError('Application error', error);
             Alert.alert('Erreur', error.message || 'Impossible de générer la facture');
         } finally {
             setLoading(false);

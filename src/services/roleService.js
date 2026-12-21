@@ -1,7 +1,8 @@
+import { logError } from './logger';
 import { apiClient } from './authService';
 
 const handleApiError = (error, defaultMessage) => {
-    console.error('API Error:', error);
+    logError('Application error', error);
     const errorMessage = error.response?.data?.message || error.message || defaultMessage;
     throw new Error(errorMessage);
 };
@@ -22,7 +23,7 @@ export const getRole = async (id) => {
         if (!response.data?.success) throw new Error(response.data?.message || 'Rôle non trouvé');
         return response.data.data || null;
     } catch (error) {
-        console.error('API getRole error:', error);
+        logError('Application error', error);
         throw error;
     }
 };

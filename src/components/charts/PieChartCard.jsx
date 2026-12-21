@@ -21,7 +21,7 @@ const PieChartCard = ({ title, data, donut = true, radius, showLegend = true, ca
     text: d.text || (total > 0 ? Math.round((d.value / total) * 100) + '%' : '0%'),
     textColor: colors.text,
     fontWeight: '700',
-    fontSize: scaleFont(isTablet ? 13 : 11),
+    fontSize: scaleFont(isWide ? 13 : 11),
   })) || [];
 
   return (

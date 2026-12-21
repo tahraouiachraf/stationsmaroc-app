@@ -1,3 +1,4 @@
+import { logError } from './logger';
 import { apiClient } from './authService';
 import { API_ENDPOINT } from '../constants';
 
@@ -5,12 +6,8 @@ const API_URL = `${API_ENDPOINT}/suppliers`;
 
 // Fonction de gestion des erreurs API
 const handleApiError = (error, defaultMessage, navigation) => {
-    console.error('API Error:', error);
+    logError('Application error', error);
     const errorMessage = error.response?.data?.message || error.message || defaultMessage;
-
-    if (error.response?.status === 401) {
-        navigation.navigate('Login');
-    }
 
     throw new Error(errorMessage);
 };

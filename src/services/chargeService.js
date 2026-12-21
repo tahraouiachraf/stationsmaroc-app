@@ -1,13 +1,10 @@
+import { logError } from './logger';
 import { apiClient } from './authService';
 
 // Fonction de gestion des erreurs API
 const handleApiError = (error, defaultMessage, navigation) => {
-    console.error('API Error:', error.response?.data || error.message);
+    logError('Application error', error);
     const errorMessage = error.response?.data?.message || error.message || defaultMessage;
-
-    if (error.response?.status === 401 && navigation) {
-        navigation.navigate('Login');
-    }
 
     throw new Error(errorMessage);
 };

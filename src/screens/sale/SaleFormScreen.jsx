@@ -7,6 +7,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { createSale, updateSale, getSaleById } from '../../services/saleService';
 import { getUsers } from '../../services/userService';
 import { getProducts } from '../../services/productService';
+import { buildSaleProductTabs } from './saleProductTabs';
 import { getCustomers } from '../../services/customerService';
 import { getBornes } from '../../services/borneService';
 import { useAppTheme, scaleSize, scaleFont } from '../../theme/theme';
@@ -649,24 +650,7 @@ const SaleFormScreen = () => {
         const visibleProducts = isView
             ? allProducts.filter(p => productData[p.id]).sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'fr', { sensitivity: 'base', numeric: true }))
             : allProducts.filter(p => p.active !== false && p.active !== 0);
-        const getCategoryName = product => product.category?.name || product.category_name || product.sub_category?.category?.name || product.subCategory?.category?.name || product.sub_category?.name || product.subCategory?.name || 'Autres produits';
-        const isConfigurable = product => {
-            const value = product?.configurable;
-            return value == null
-                ? [true, 1, '1', 'true'].includes(product?.borne_active)
-                : [true, 1, '1', 'true'].includes(value);
-        };
-        const productTabs = isView
-            ? [
-                ...visibleProducts.filter(isConfigurable).map(product => ({ key: `product-${product.id}`, label: product.name, products: [product] })),
-                ...Array.from(visibleProducts.filter(product => !isConfigurable(product)).reduce((groups, product) => {
-                    const label = getCategoryName(product);
-                    if (!groups.has(label)) groups.set(label, []);
-                    groups.get(label).push(product);
-                    return groups;
-                }, new Map()).entries()).map(([label, products]) => ({ key: `category-${label}`, label, products })),
-            ].sort((a, b) => String(a.label).localeCompare(String(b.label), 'fr', { sensitivity: 'base', numeric: true }))
-            : visibleProducts.map(product => ({ key: `product-${product.id}`, label: product.name, products: [product] }));
+        const productTabs = buildSaleProductTabs(visibleProducts);
         const safeProductIdx = Math.min(activeProductIdx, Math.max(productTabs.length - 1, 0));
         const activeTab = productTabs[safeProductIdx];
         const activeProducts = activeTab?.products || [];
@@ -782,7 +766,39 @@ const SaleFormScreen = () => {
                             </View>
                         )}
 
-                        {activeProduct && !isView && (
+                        {!isView && activeTab?.kind === 'category' && (
+                            <View style={s.productDetail}>
+                                <View style={s.productDetailHeader}>
+                                    <Text style={s.productDetailName}>{activeTab.label}</Text>
+                                    <Text style={{ color: colors.textMuted, fontSize: scaleFont(11) }}>{activeProducts.length} produit{activeProducts.length > 1 ? 's' : ''}</Text>
+                                </View>
+                                {activeProducts.map(product => {
+                                    const data = productData[product.id] || {};
+                                    return (
+                                        <View key={product.id} style={[s.readOnlyProductCard, { marginTop: scaleSize(10) }]}>
+                                            <View style={s.productDetailHeader}>
+                                                <Text style={s.productDetailName}>{product.name}</Text>
+                                                <Text style={{ color: colors.textMuted, fontSize: scaleFont(11) }}>{product.sale_price} MAD / {product.unit || 'unité'}</Text>
+                                            </View>
+                                            <View style={{ marginTop: scaleSize(10) }}>
+                                                <FormLabel label="Quantité vendue" error={errors[`product_${product.id}`]} />
+                                                <TextInput
+                                                    style={s.input}
+                                                    value={data.quantity || ''}
+                                                    editable
+                                                    onChangeText={value => setProductQty(product.id, value)}
+                                                    placeholder="0"
+                                                    keyboardType="decimal-pad"
+                                                    placeholderTextColor={colors.textMuted}
+                                                />
+                                            </View>
+                                        </View>
+                                    );
+                                })}
+                            </View>
+                        )}
+
+                        {activeProduct && !isView && activeTab?.kind === 'product' && (
                         <View style={s.productDetail}>
                             <View style={s.productHeadingRow}>
                                 {activeProductImageUrl ? (
@@ -802,7 +818,7 @@ const SaleFormScreen = () => {
                                                 <Ionicons name="chevron-back" size={scaleSize(18)} color={colors.primary} />
                                             </TouchableOpacity>
                                         )}
-                                        {safeProductIdx < visibleProducts.length - 1 && (
+                                        {safeProductIdx < productTabs.length - 1 && (
                                             <TouchableOpacity onPress={() => setActiveProductIdx(i => i + 1)} style={s.navArrow}>
                                                 <Ionicons name="chevron-forward" size={scaleSize(18)} color={colors.primary} />
                                             </TouchableOpacity>

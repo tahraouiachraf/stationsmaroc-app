@@ -1,3 +1,4 @@
+import { logError } from './logger';
 import { apiClient } from './authService';
 
 const getFieldLabel = (field) => {
@@ -69,14 +70,10 @@ const formatValidationErrors = (errors) => {
 
 const handleApiError = (error, defaultMessage, navigation) => {
     const responseData = error.response?.data;
-    console.error('API Error:', responseData || error.message);
+    logError('Application error', error);
 
     const validationMessage = formatValidationErrors(responseData?.errors);
     const errorMessage = validationMessage || responseData?.message || error.message || defaultMessage;
-
-    if (error.response?.status === 401 && navigation) {
-        navigation.navigate('Login');
-    }
 
     const formattedError = new Error(errorMessage);
     formattedError.validationErrors = responseData?.errors || null;

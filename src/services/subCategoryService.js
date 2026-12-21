@@ -1,3 +1,4 @@
+import { logError } from './logger';
 import { apiClient } from './authService';
 
 export const getSubCategories = async () => {
@@ -27,7 +28,7 @@ export const getSubCategoryById = async (id) => {
             data: response.data.data
         };
     } catch (error) {
-        console.error('Erreur lors du chargement de la sous-catégorie:', error);
+        logError('Application error', error);
         return {
             success: false,
             message: error.response?.data?.message || 'Sous-catégorie introuvable'
@@ -51,7 +52,7 @@ export const createSubCategory = async (formData) => {
 
         return { success: true, data: response.data.data };
     } catch (error) {
-        console.error('Erreur lors de la création:', error.response?.data || error.message);
+        logError('Application error', error);
         return {
             success: false,
             errors: error.response?.data?.errors || {},
@@ -76,7 +77,7 @@ export const updateSubCategory = async (id, formData) => {
 
         return { success: true, data: response.data.data };
     } catch (error) {
-        console.error('Erreur lors de la mise à jour:', error.response?.data || error.message);
+        logError('Application error', error);
         return {
             success: false,
             errors: error.response?.data?.errors || {},
@@ -95,7 +96,7 @@ export const deleteSubCategory = async (id) => {
             data: response.data?.data || null
         };
     } catch (error) {
-        console.error('Erreur lors de la suppression:', error);
+        logError('Application error', error);
         return {
             success: false,
             message: error.response?.data?.message || 'Erreur lors de la suppression'

@@ -1,7 +1,12 @@
 import { apiClient } from './authService';
+import { logError } from './logger';
+
+const namesOf = values => Array.isArray(values)
+    ? values.map(value => typeof value === 'string' ? value : value?.name || value?.slug || value?.key).filter(Boolean)
+    : [];
 
 const handleApiError = (error, defaultMessage) => {
-    console.error('API Error:', error);
+    logError('Profile request failed', error);
     const errorMessage = error.response?.data?.message || error.message || defaultMessage;
     throw new Error(errorMessage);
 };
@@ -12,16 +17,23 @@ export const getProfile = async () => {
 
         const data = response.data;
 
-        if (!data || typeof data !== 'object') {
+        if (!data || typeof data !== 'object' || !Number.isFinite(Number(data.id)) ||
+            typeof data.name !== 'string' || typeof data.email !== 'string') {
             throw new Error('Profil invalide ou introuvable');
         }
 
+        const roles = Array.isArray(data.roles) ? data.roles : [];
+        const rolePermissions = roles.flatMap(role => Array.isArray(role?.permissions) ? role.permissions : []);
+
         return {
-            id: data.id,
+            id: Number(data.id),
             name: data.name,
             email: data.email,
-            phone: data.phone,
-            roles: data.roles?.map(role => role.name) || []
+            roles: namesOf(roles),
+            permissions: namesOf(data.permissions ?? rolePermissions),
+            language: data.language,
+            preferred_language: data.preferred_language,
+            locale: data.locale,
         };
     } catch (error) {
         handleApiError(error, 'Erreur lors de la récupération du profil');

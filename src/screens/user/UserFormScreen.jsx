@@ -1,3 +1,4 @@
+import { logError } from '../../services/logger';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import React, { useState, useEffect } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Switch } from 'react-native';
@@ -70,7 +71,7 @@ const UserFormScreen = () => {
                     setAvailableRoles(roles);
                 }
             } catch (e) {
-                console.error('Erreur lors du chargement des rôles:', e.response?.data || e.message);
+                logError('User form request failed', e);
             }
         })();
     }, []);
@@ -240,7 +241,7 @@ const UserFormScreen = () => {
             }
             navigation.goBack();
         } catch (e) {
-            console.error('Erreur lors de la soumission:', e);
+            logError('User form request failed', e);
             if (e.errors) {
                 // Erreurs de validation
                 const formattedErrors = {};
