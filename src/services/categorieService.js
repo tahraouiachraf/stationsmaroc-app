@@ -1,8 +1,9 @@
+import { logError } from './logger';
 import { apiClient } from './authService';
 
 const handleApiError = (error, defaultMessage) => {
     // The apiClient interceptor will handle 401s
-    console.error('API Error:', error.response?.data || error.message);
+    logError('Application error', error);
     const errorMessage = error.response?.data?.message || error.message || defaultMessage;
     throw new Error(errorMessage);
 };

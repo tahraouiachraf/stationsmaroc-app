@@ -3,7 +3,7 @@ import {
     View, Text, TextInput, TouchableOpacity, ActivityIndicator,
     StatusBar, Keyboard, StyleSheet, Animated,
     KeyboardAvoidingView, Platform, ScrollView, Image, useWindowDimensions,
-    AccessibilityInfo,
+    AccessibilityInfo, Pressable,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -12,6 +12,7 @@ import { useAppTheme } from '../../theme/theme';
 import { useAuth } from '../../context/AuthContext';
 import { img } from '../../constants';
 import { useTranslation } from 'react-i18next';
+import { openLegalLink, PRIVACY_POLICY_URL, TERMS_URL } from '../../constants/legalLinks';
 
 const LoginScreen = () => {
     const { colors, scaleSize, scaleFont, isTablet, isDarkMode } = useAppTheme();
@@ -100,7 +101,6 @@ const LoginScreen = () => {
                         </View>
 
                         <Animated.View style={[s.formPanel, { transform: [{ translateX: shakeAnim }] }]}>
-                            <Text style={s.formEyebrow}>{t('ESPACE DE GESTION')}</Text>
                             <Text style={s.formTitle}>{t('Bienvenue')}</Text>
                             <Text style={s.formSub}>{t('Accédez à votre espace de gestion.')}</Text>
 
@@ -202,7 +202,26 @@ const LoginScreen = () => {
                         </Animated.View>
 
                         <View style={s.footer}>
-                            <Text style={s.copyright}>© {new Date().getFullYear()} Stations Maroc</Text>
+                            <View style={s.legalLinks}>
+                                <Pressable
+                                    onPress={() => openLegalLink(PRIVACY_POLICY_URL)}
+                                    accessibilityRole="link"
+                                    accessibilityLabel={t('Privacy policy')}
+                                    hitSlop={8}
+                                >
+                                    <Text style={s.legalLink}>{t('Privacy policy')}</Text>
+                                </Pressable>
+                                <Text style={s.legalSeparator} accessibilityElementsHidden>·</Text>
+                                <Pressable
+                                    onPress={() => openLegalLink(TERMS_URL)}
+                                    accessibilityRole="link"
+                                    accessibilityLabel={t('Terms and conditions')}
+                                    hitSlop={8}
+                                >
+                                    <Text style={s.legalLink}>{t('Terms and conditions')}</Text>
+                                </Pressable>
+                            </View>
+                            <Text style={s.copyright}>© 2026 Stations Maroc</Text>
                         </View>
                     </View>
                 </ScrollView>
@@ -236,9 +255,8 @@ const makeStyles = (colors, scaleSize, scaleFont, isTablet, isDarkMode, height) 
             shadowRadius: 22,
             elevation: isDarkMode ? 0 : 3,
         },
-        formEyebrow: { fontSize: scaleFont(11), fontWeight: '700', letterSpacing: 1, color: colors.primary, marginBottom: scaleSize(6) },
-        formTitle: { fontSize: scaleFont(27), fontWeight: '700', color: colors.text, marginBottom: scaleSize(4) },
-        formSub: { fontSize: scaleFont(13), color: colors.textSecondary, lineHeight: scaleFont(19), marginBottom: scaleSize(22) },
+        formTitle: { fontSize: scaleFont(27), fontWeight: '700', color: colors.text, textAlign: 'center', marginBottom: scaleSize(8) },
+        formSub: { fontSize: scaleFont(13), color: colors.textSecondary, textAlign: 'center', lineHeight: scaleFont(19), marginBottom: scaleSize(22) },
         errBox: {
             flexDirection: 'row', alignItems: 'flex-start',
             backgroundColor: colors.dangerSoft, borderRadius: scaleSize(11),
@@ -248,7 +266,7 @@ const makeStyles = (colors, scaleSize, scaleFont, isTablet, isDarkMode, height) 
         },
         errText: { flex: 1, fontSize: scaleFont(13), color: colors.danger, fontWeight: '500' },
         fieldWrap: { marginBottom: scaleSize(17) },
-        fieldLabel: { fontSize: scaleFont(13), fontWeight: '600', color: colors.text, marginBottom: scaleSize(7) },
+        fieldLabel: { fontSize: scaleFont(13), fontWeight: '600', color: colors.text, textAlign: 'left', marginBottom: scaleSize(7) },
         inputBox: {
             flexDirection: 'row', alignItems: 'center',
             backgroundColor: colors.inputBg,
@@ -271,6 +289,9 @@ const makeStyles = (colors, scaleSize, scaleFont, isTablet, isDarkMode, height) 
         secureNote: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: scaleSize(8), marginTop: scaleSize(18), paddingTop: scaleSize(15), borderTopWidth: 1, borderTopColor: colors.border },
         secureText: { flexShrink: 1, fontSize: scaleFont(11), color: colors.textSecondary, textAlign: 'center' },
         footer: { alignItems: 'center', marginTop: scaleSize(compact ? 12 : 18) },
+        legalLinks: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'nowrap', gap: scaleSize(8), marginBottom: scaleSize(4) },
+        legalLink: { fontSize: scaleFont(11), color: colors.textMuted, textDecorationLine: 'underline' },
+        legalSeparator: { fontSize: scaleFont(11), color: colors.textMuted },
         copyright: { fontSize: scaleFont(11), color: colors.textMuted },
     });
 };

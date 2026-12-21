@@ -1,3 +1,4 @@
+import { logError } from './logger';
 import { apiClient } from './authService';
 
 const API_URL = '/statistics';
@@ -14,7 +15,7 @@ export const getStatistics = async (borneActive = true) => {
 
     return response.data.data || {};
   } catch (error) {
-    console.error('Erreur getStatistics:', error);
+    logError('Application error', error);
     throw error;
   }
 };

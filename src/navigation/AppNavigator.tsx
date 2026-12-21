@@ -1,9 +1,6 @@
-import React, { useEffect, useRef } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { NavigationProp, useNavigation } from '@react-navigation/native';
 import { useAuth } from '../context/AuthContext';
-import { useAppTheme } from '../theme/theme';
 
 import LoginScreen from '../screens/auth/LoginScreen';
 import HomeScreen from '../screens/home/HomeScreen';
@@ -107,67 +104,59 @@ export type RootStackParamList = {
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 const AppNavigator = () => {
-    const { colors } = useAppTheme();
-    const { isAuthenticated, loading } = useAuth();
-    const navigation = useNavigation<NavigationProp<RootStackParamList>>();
-    const hasInitializedRoute = useRef(false);
-
-    useEffect(() => {
-        if (loading) return;
-        if (!hasInitializedRoute.current) {
-            hasInitializedRoute.current = true;
-            return;
-        }
-        navigation.reset({
-            index: 0,
-            routes: [{ name: isAuthenticated ? 'Home' : 'Login' }],
-        });
-    }, [loading, isAuthenticated, navigation]);
+    const { isAuthenticated } = useAuth();
 
     return (
-        <Stack.Navigator initialRouteName={isAuthenticated ? 'Home' : 'Login'} screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
-            <Stack.Screen name="Login" component={LoginScreen} />
-            <Stack.Screen name="Home" component={HomeScreen} />
-            <Stack.Screen name="Settings" component={SettingScreen}
-                options={{ animation: 'slide_from_bottom' }}
-            />
-            <Stack.Screen name="Balance" component={BalanceScreen} />
-            <Stack.Screen name="Supplier" component={SupplierScreen} />
-            <Stack.Screen name="SupplierForm" component={SupplierFormScreen} />
-            <Stack.Screen name="Customer" component={CustomerScreen} />
-            <Stack.Screen name="CustomerForm" component={CustomerFormScreen} />
-            <Stack.Screen name="Product" component={ProductScreen} />
-            <Stack.Screen name="ProductForm" component={ProductFormScreen} />
-            <Stack.Screen name="User" component={UserScreen} />
-            <Stack.Screen name="UserForm" component={UserFormScreen} />
-            <Stack.Screen name="Purchase" component={PurchaseScreen} />
-            <Stack.Screen name="PurchaseForm" component={PurchaseFormScreen} />
-            <Stack.Screen name="Sale" component={SaleScreen} />
-            <Stack.Screen name="SaleForm" component={SaleFormScreen} />
-            <Stack.Screen name="Transfer" component={TransferScreen} />
-            <Stack.Screen name="TransferForm" component={TransferFormScreen} />
-            <Stack.Screen name="Charge" component={ChargeScreen} />
-            <Stack.Screen name="ChargeForm" component={ChargeFormScreen} />
-            <Stack.Screen name="Payment" component={PaymentScreen} />
-            <Stack.Screen name="PaymentForm" component={PaymentFormScreen} />
-            <Stack.Screen name="Transaction" component={TransactionScreen} />
-            <Stack.Screen name="TransactionForm" component={TransactionFormScreen} />
-            <Stack.Screen name="Category" component={CategoryScreen} />
-            <Stack.Screen name="CategoryForm" component={CategoryFormScreen} />
-            <Stack.Screen name="SubCategory" component={SubCategoryScreen} />
-            <Stack.Screen name="SubCategoryForm" component={SubCategoryFormScreen} />
-            <Stack.Screen name="Stock" component={StockScreen} />
-            <Stack.Screen name="Borne" component={BorneScreen} />
-            <Stack.Screen name="BorneForm" component={BorneFormScreen} />
-            <Stack.Screen name="Sessions" component={SessionsScreen} />
-            <Stack.Screen name="Partners" component={PartnersScreen} />
-            <Stack.Screen name="PartnersForm" component={PartnersFormScreen} />
-            <Stack.Screen name="Inventory" component={InventoryScreen} />
-            <Stack.Screen name="Statistics" component={StatisticsScreen} />
-            <Stack.Screen name="Role" component={RoleScreen} />
-            <Stack.Screen name="RoleForm" component={RoleFormScreen} />
-            <Stack.Screen name="Permission" component={PermissionScreen} />
-            <Stack.Screen name="PermissionForm" component={PermissionFormScreen} />
+        <Stack.Navigator
+            key={isAuthenticated ? 'authenticated' : 'guest'}
+            initialRouteName={isAuthenticated ? 'Home' : 'Login'}
+            screenOptions={{ headerShown: false, animation: 'slide_from_right' }}
+        >
+            {isAuthenticated ? (
+                <>
+                    <Stack.Screen name="Home" component={HomeScreen} />
+                    <Stack.Screen name="Settings" component={SettingScreen} options={{ animation: 'slide_from_bottom' }} />
+                    <Stack.Screen name="Balance" component={BalanceScreen} />
+                    <Stack.Screen name="Supplier" component={SupplierScreen} />
+                    <Stack.Screen name="SupplierForm" component={SupplierFormScreen} />
+                    <Stack.Screen name="Customer" component={CustomerScreen} />
+                    <Stack.Screen name="CustomerForm" component={CustomerFormScreen} />
+                    <Stack.Screen name="Product" component={ProductScreen} />
+                    <Stack.Screen name="ProductForm" component={ProductFormScreen} />
+                    <Stack.Screen name="User" component={UserScreen} />
+                    <Stack.Screen name="UserForm" component={UserFormScreen} />
+                    <Stack.Screen name="Purchase" component={PurchaseScreen} />
+                    <Stack.Screen name="PurchaseForm" component={PurchaseFormScreen} />
+                    <Stack.Screen name="Sale" component={SaleScreen} />
+                    <Stack.Screen name="SaleForm" component={SaleFormScreen} />
+                    <Stack.Screen name="Transfer" component={TransferScreen} />
+                    <Stack.Screen name="TransferForm" component={TransferFormScreen} />
+                    <Stack.Screen name="Charge" component={ChargeScreen} />
+                    <Stack.Screen name="ChargeForm" component={ChargeFormScreen} />
+                    <Stack.Screen name="Payment" component={PaymentScreen} />
+                    <Stack.Screen name="PaymentForm" component={PaymentFormScreen} />
+                    <Stack.Screen name="Transaction" component={TransactionScreen} />
+                    <Stack.Screen name="TransactionForm" component={TransactionFormScreen} />
+                    <Stack.Screen name="Category" component={CategoryScreen} />
+                    <Stack.Screen name="CategoryForm" component={CategoryFormScreen} />
+                    <Stack.Screen name="SubCategory" component={SubCategoryScreen} />
+                    <Stack.Screen name="SubCategoryForm" component={SubCategoryFormScreen} />
+                    <Stack.Screen name="Stock" component={StockScreen} />
+                    <Stack.Screen name="Borne" component={BorneScreen} />
+                    <Stack.Screen name="BorneForm" component={BorneFormScreen} />
+                    <Stack.Screen name="Sessions" component={SessionsScreen} />
+                    <Stack.Screen name="Partners" component={PartnersScreen} />
+                    <Stack.Screen name="PartnersForm" component={PartnersFormScreen} />
+                    <Stack.Screen name="Inventory" component={InventoryScreen} />
+                    <Stack.Screen name="Statistics" component={StatisticsScreen} />
+                    <Stack.Screen name="Role" component={RoleScreen} />
+                    <Stack.Screen name="RoleForm" component={RoleFormScreen} />
+                    <Stack.Screen name="Permission" component={PermissionScreen} />
+                    <Stack.Screen name="PermissionForm" component={PermissionFormScreen} />
+                </>
+            ) : (
+                <Stack.Screen name="Login" component={LoginScreen} />
+            )}
         </Stack.Navigator>
     );
 };

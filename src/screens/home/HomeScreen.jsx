@@ -67,7 +67,7 @@ const HomeScreen = () => {
             setLoading(false);
             setRefreshing(false);
         }
-    }, [navigation]);
+    }, [hasPermission, navigation]);
 
     useFocusEffect(useCallback(() => { fetchData(false); }, [fetchData]));
 

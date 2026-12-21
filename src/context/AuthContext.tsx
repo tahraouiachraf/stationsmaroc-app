@@ -1,7 +1,9 @@
 import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getCurrentUser, isLoggedIn, loginUser, logoutUser as doLogout } from '../services/authService';
+import { clearLegacyUserCache, isLoggedIn, loginUser, logoutUser as doLogout, registerSessionExpiredHandler, SESSION_DURATION, LOGIN_TIMESTAMP_KEY } from '../services/authService';
+import { getProfile } from '../services/profileService';
+import { logError } from '../services/logger';
 
 export type User = {
   id: number;
@@ -38,7 +40,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     return Array.isArray(u.roles) ? u.roles : [u.roles];
   }, []);
 
-  const SESSION_DURATION = 30 * 60 * 1000;
   const expiryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const clearExpiryTimer = () => {
@@ -60,10 +61,17 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const scheduleExpiryFromStorage = useCallback(async () => {
     const revision = authRevision.current;
     clearExpiryTimer();
-    const raw = await AsyncStorage.getItem('loginTimestamp');
+    const raw = await AsyncStorage.getItem(LOGIN_TIMESTAMP_KEY);
     if (revision !== authRevision.current) return;
-    if (!raw) return;
-    const loginTimestamp = parseInt(raw, 10);
+    if (!raw) {
+      logout();
+      return;
+    }
+    const loginTimestamp = Number(raw);
+    if (!Number.isFinite(loginTimestamp) || loginTimestamp <= 0 || loginTimestamp > Date.now() + 60_000) {
+      logout();
+      return;
+    }
     const remaining = SESSION_DURATION - (Date.now() - loginTimestamp);
     if (remaining <= 0) {
       logout();
@@ -74,6 +82,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   }, [logout]);
 
+  useEffect(() => registerSessionExpiredHandler(logout), [logout]);
+
   useEffect(() => {
     const init = async () => {
       const revision = authRevision.current;
@@ -81,14 +91,20 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         const loggedIn = await isLoggedIn();
         if (revision !== authRevision.current) return;
         if (loggedIn) {
-          const u = await getCurrentUser();
+          await clearLegacyUserCache();
+          const u = await getProfile();
           if (revision !== authRevision.current) return;
+          if (!u?.id) {
+            await logout();
+            return;
+          }
           setUser(u);
           setIsAuthenticated(true);
           scheduleExpiryFromStorage();
         }
       } catch (e) {
-        console.error('Auth init error:', e);
+        if (e instanceof Error && e.message === 'Profil invalide ou introuvable') await logout();
+        logError('Authentication initialization failed', e);
       } finally {
         if (revision === authRevision.current) setLoading(false);
       }
@@ -122,8 +138,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const refreshUser = useCallback(async () => {
     const revision = authRevision.current;
-    const u = await getCurrentUser();
-    if (revision === authRevision.current) setUser(u);
+    const currentUser = await getProfile();
+    if (revision === authRevision.current && currentUser?.id) setUser(currentUser);
   }, []);
 
   const hasRole = useCallback((...roles: string[]) => {

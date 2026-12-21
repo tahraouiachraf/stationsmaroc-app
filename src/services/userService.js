@@ -1,3 +1,4 @@
+import { logError } from './logger';
 import { apiClient } from './authService';
 import { API_ENDPOINT } from '../constants';
 
@@ -5,12 +6,8 @@ const API_URL = `${API_ENDPOINT}/users`;
 
 // Fonction de gestion des erreurs API
 const handleApiError = (error, defaultMessage, navigation) => {
-    console.error('API Error:', error);
+    logError('Application error', error);
     const errorMessage = error.response?.data?.message || error.message || defaultMessage;
-
-    if (error.response?.status === 401) {
-        navigation?.navigate('Login');
-    }
 
     throw new Error(errorMessage);
 };
@@ -72,7 +69,7 @@ export const createUser = async (data, navigation) => {
 
         return response.data;
     } catch (error) {
-        console.error('User creation failed:', error.response?.data || error.message);
+        logError('Application error', error);
 
         if (error.response?.status === 422) {
             const validationErrors = {};
@@ -115,7 +112,7 @@ export const updateUser = async (id, data, navigation) => {
 
         return response.data;
     } catch (error) {
-        console.error('User update failed:', error.response?.data || error.message);
+        logError('Application error', error);
 
         if (error.response?.status === 422) {
             const validationErrors = {};

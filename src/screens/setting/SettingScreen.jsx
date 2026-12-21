@@ -1,3 +1,4 @@
+import { logError } from '../../services/logger';
 import React from 'react';
 import { View, Text, StyleSheet, Pressable, ScrollView, Switch, Modal } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -9,6 +10,7 @@ import Header from '../../components/Header';
 import appConfig from '../../../app.json';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../../context/LanguageContext';
+import { openLegalLink, PRIVACY_POLICY_URL, TERMS_URL } from '../../constants/legalLinks';
 
 const SettingScreen = () => {
     const navigation = useNavigation();
@@ -20,7 +22,7 @@ const SettingScreen = () => {
 
     const handleLogout = async () => {
         try { await logout(); navigation.replace('Login'); }
-        catch (e) { console.warn(e); }
+        catch (e) { logError('Theme preference update failed', e); }
     };
 
     const s = makeStyles(colors, scaleSize, scaleFont, isTablet);
@@ -74,7 +76,11 @@ const SettingScreen = () => {
             item('Role', 'Rôles', 'shield-account', canViewRoles),
         ] },
         { title: 'STATISTIQUES', items: [item('Statistics', 'Statistiques', 'chart-bar', canViewStatistics)] },
-        { title: 'COMPTE', items: [item(null, 'Se déconnecter', 'logout', true, { onPress: handleLogout, danger: true })] },
+        { title: 'COMPTE', items: [
+            item(null, 'Privacy policy', 'shield-lock-outline', true, { onPress: () => openLegalLink(PRIVACY_POLICY_URL) }),
+            item(null, 'Terms and conditions', 'file-document-outline', true, { onPress: () => openLegalLink(TERMS_URL) }),
+            item(null, 'Se déconnecter', 'logout', true, { onPress: handleLogout, danger: true }),
+        ] },
     ].map(group => ({ ...group, items: group.items.filter(Boolean) })).filter(group => group.items.length > 0);
 
     const version = appConfig?.expo?.version || '—';

@@ -1,3 +1,4 @@
+import { logError } from '../../services/logger';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, TextInput, KeyboardAvoidingView, Platform, Alert } from 'react-native';
@@ -98,7 +99,7 @@ const PaymentFormScreen = () => {
                     });
                 }
             } catch (e) {
-                console.error('Erreur chargement:', e);
+                logError('Payment form load failed', e);
                 Alert.alert('Erreur', e.message || 'Erreur lors du chargement des données');
             } finally {
                 setLoading(false);

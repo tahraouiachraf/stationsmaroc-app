@@ -1,3 +1,4 @@
+import { logError, logWarning } from '../../services/logger';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import React, { useState, useEffect, useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, TextInput, KeyboardAvoidingView, Platform, Alert } from 'react-native';
@@ -76,7 +77,7 @@ const RoleFormScreen = () => {
                 try {
                     permsData = await getPermissions();
                 } catch (permErr) {
-                    console.warn('Erreur chargement permissions:', permErr?.response?.data || permErr.message);
+                    logError('Role permissions request failed', permErr);
                     permsData = [];
                 }
 
@@ -85,7 +86,7 @@ const RoleFormScreen = () => {
                     try {
                         roleResult = await getRole(id);
                     } catch (roleErr) {
-                        console.warn('Erreur chargement rôle:', roleErr?.response?.data || roleErr.message);
+                        logError('Role request failed', roleErr);
                     }
                 }
 
@@ -115,7 +116,7 @@ const RoleFormScreen = () => {
                 }
 
                 if (!permsData || permsData.length === 0) {
-                    console.warn('Aucune permission retournée par l\'API — vérifiez le middleware CheckApiRole');
+                    logWarning('No permissions returned by the API');
                 }
             } catch (e) {
                 Alert.alert('Erreur', e.message);

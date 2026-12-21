@@ -1,8 +1,9 @@
+import { logError } from './logger';
 import { apiClient } from './authService';
 
 const handleApiError = (error, defaultMessage) => {
     // The apiClient interceptor will handle 401s if navigation is configured
-    console.error('API Error:', error);
+    logError('Application error', error);
     const errorMessage = error.response?.data?.message || error.message || defaultMessage;
     throw new Error(errorMessage);
 };
@@ -39,7 +40,7 @@ export const getBorne = async (id) => {
         }
         return response.data.data || null;
     } catch (error) {
-        console.error('API getBorne error:', error);
+        logError('Application error', error);
         throw error;
     }
 };
